@@ -1,0 +1,16 @@
+services:
+  taskautomator:
+    build: .
+    ports:
+      - "127.0.0.1:8765:8765"
+    environment:
+      TASKAUTOMATOR_USERNAME: ${TASKAUTOMATOR_USERNAME:-admin}
+      TASKAUTOMATOR_PASSWORD: ${TASKAUTOMATOR_PASSWORD:?Set TASKAUTOMATOR_PASSWORD in the environment}
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    restart: unless-stopped

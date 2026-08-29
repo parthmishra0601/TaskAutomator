@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TaskAutomator - Intelligent System Watchdog & Process Optimizer</title>
+  <link rel="stylesheet" href="/static/styles.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220%22%3E<text y=%2226%22 font-size=%2226%22>⚡</text></svg>">
+</head>
+<body>
+  <div class="app-container">
+    
+    <!-- Top Header Bar -->
+    <header class="top-header">
+      <div class="brand-section">
+        <div class="logo-badge">
+          <svg viewBox="0 0 24 24">
+            <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">TaskAutomator</h1>
+          <p class="brand-subtitle">Autonomous System Watchdog &amp; Performance Booster</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <!-- Live WS Status -->
+        <div id="conn-status" style="display:flex; align-items:center; gap:6px; font-size:12px; color:var(--accent-emerald);">
+          <span style="width:8px; height:8px; border-radius:50%; background:var(--accent-emerald); display:inline-block; box-shadow:0 0 8px var(--accent-emerald);"></span>
+          <span>LIVE WATCHDOG</span>
+        </div>
+
+        <!-- Auto-Pilot Toggle -->
+        <div class="autopilot-toggle-wrap">
+          <span class="toggle-label">Auto-Pilot</span>
+          <label class="switch">
+            <input type="checkbox" id="autopilot-toggle" checked onchange="toggleAutoPilot(this.checked)">
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <!-- 1-Click System Boost -->
+        <button class="btn-boost" onclick="triggerSystemBoost()" id="btn-boost">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+          </svg>
+          BOOST SYSTEM
+        </button>
+
+        <!-- Power Controls -->
+        <button class="btn-power" onclick="triggerPowerAction('restart')" title="Restart Laptop" style="background-color: var(--accent-amber); color: #000; border: none; border-radius: 4px; padding: 6px 12px; font-weight: bold; cursor: pointer; margin-left: 10px;">
+          Restart
+        </button>
+        <button class="btn-power" onclick="triggerPowerAction('shutdown')" title="Shutdown Laptop" style="background-color: var(--accent-rose); color: #fff; border: none; border-radius: 4px; padding: 6px 12px; font-weight: bold; cursor: pointer; margin-left: 5px;">
+          Power Off
+        </button>
+        <button class="btn-power" onclick="triggerPowerAction('sleep')" title="Sleep Laptop" style="background-color: var(--accent-blue); color: #fff; border: none; border-radius: 4px; padding: 6px 12px; font-weight: bold; cursor: pointer; margin-left: 5px;">
+          Sleep
+        </button>
+        <button class="btn-power" onclick="downloadNativeClient()" title="Download the native Windows client" style="background-color: var(--accent-emerald); color: #071019; border: none; border-radius: 4px; padding: 6px 12px; font-weight: bold; cursor: pointer; margin-left: 5px;">
+          Native Client
+        </button>
+        <!-- Settings Modal Trigger -->
+        <button class="btn-icon" onclick="openSettingsModal()" title="Configuration &amp; Whitelist">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Key Metrics Cards -->
+    <section class="metrics-grid">
+      <!-- Health Score -->
+      <div class="metric-card">
+        <div class="metric-header">
+          <span class="metric-title">System Health</span>
+          <div class="metric-icon" style="color:var(--accent-emerald);">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+            </svg>
+          </div>
+        </div>
+        <div class="metric-body">
+          <span class="metric-val" id="val-health" style="color:var(--accent-emerald);">98</span>
+          <span class="metric-unit">/100</span>
+        </div>
+        <div class="metric-footer">
+          <span id="health-desc">Optimal Responsiveness</span>
+          <span id="hung-count-badge" style="display:none; color:var(--accent-rose); font-weight:700;">1 HUNG</span>
+        </div>
+        <div class="progress-bar-bg">
+          <div class="progress-bar-fill fill-emerald" id="bar-health" style="width: 98%;"></div>
+        </div>
+      </div>
+
+      <!-- CPU Total -->
+      <div class="metric-card">
+        <div class="metric-header">
+          <span class="metric-title">Processor Load</span>
+          <div class="metric-icon" style="color:var(--accent-cyan);">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="4" y="4" width="16" height="16" rx="2"></rect>
+              <rect x="9" y="9" width="6" height="6"></rect>
+              <line x1="9" y1="1" x2="9" y2="4"></line>
+              <line x1="15" y1="1" x2="15" y2="4"></line>
+              <line x1="9" y1="20" x2="9" y2="23"></line>
+              <line x1="15" y1="20" x2="15" y2="23"></line>
+              <line x1="20" y1="9" x2="23" y2="9"></line>
+              <line x1="20" y1="14" x2="23" y2="14"></line>
+              <line x1="1" y1="9" x2="4" y2="9"></line>
+              <line x1="1" y1="14" x2="4" y2="14"></line>
+            </svg>
+          </div>
+        </div>
+        <div class="metric-body">
+          <span class="metric-val" id="val-cpu">14.2</span>
+          <span class="metric-unit">%</span>
+        </div>
+        <div class="metric-footer">
+          <span id="cpu-cores-text">8 Cores Active</span>
+          <span id="cpu-peak-text" style="color:var(--text-muted);">Normal</span>
+        </div>
+        <div class="progress-bar-bg">
+          <div class="progress-bar-fill fill-cyan" id="bar-cpu" style="width: 14.2%;"></div>
+        </div>
+      </div>
+
+      <!-- RAM Usage -->
+      <div class="metric-card">
+        <div class="metric-header">
+          <span class="metric-title">Memory Working Set</span>
+          <div class="metric-icon" style="color:var(--accent-blue);">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="2" y="2" width="20" height="8" rx="2"></rect>
+              <rect x="2" y="14" width="20" height="8" rx="2"></rect>
+              <line x1="6" y1="6" x2="6.01" y2="6"></line>
+              <line x1="6" y1="18" x2="6.01" y2="18"></line>
+            </svg>
+          </div>
+        </div>
+        <div class="metric-body">
+          <span class="metric-val" id="val-ram">58.4</span>
+          <span class="metric-unit">%</span>
+        </div>
+        <div class="metric-footer">
+          <span id="ram-gb-text">9.3 GB / 15.9 GB</span>
+          <span id="ram-avail-text">6.6 GB Free</span>
+        </div>
+        <div class="progress-bar-bg">
+          <div class="progress-bar-fill fill-cyan" id="bar-ram" style="width: 58.4%;"></div>
+        </div>
+      </div>
+
+      <!-- Disk & Power -->
+      <div class="metric-card">
+        <div class="metric-header">
+          <span class="metric-title">Disk I/O &amp; Power</span>
+          <div class="metric-icon" style="color:var(--accent-amber);">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
+              <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path>
+              <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path>
+            </svg>
+          </div>
+        </div>
+        <div class="metric-body">
+          <span class="metric-val" id="val-disk-speed">0.4</span>
+          <span class="metric-unit">MB/s</span>
+        </div>
+        <div class="metric-footer">
+          <span id="disk-rw-text">R: 0.2 MB/s | W: 0.2 MB/s</span>
+          <span id="battery-text" style="color:var(--accent-emerald);">AC Power</span>
+        </div>
+        <div class="progress-bar-bg">
+          <div class="progress-bar-fill fill-amber" id="bar-disk" style="width: 15%;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main View: Process Matrix & Live Incident Log -->
+    <main class="main-view-grid">
+      
+      <!-- Process Explorer -->
+      <section class="process-explorer">
+        <div class="explorer-header">
+          <div class="section-title-wrap">
+            <h2 class="section-title">Active Processes</h2>
+            <span class="count-badge" id="proc-count">0 Tracked</span>
+          </div>
+
+          <div class="explorer-controls">
+            <!-- Filter Tabs -->
+            <div class="filter-tabs">
+              <button class="filter-tab active" onclick="setFilter('all', this)">All</button>
+              <button class="filter-tab" onclick="setFilter('high', this)">High Load</button>
+              <button class="filter-tab" onclick="setFilter('hung', this)">Hung / Frozen</button>
+              <button class="filter-tab" onclick="setFilter('bloat', this)">Bloatware</button>
+              <button class="filter-tab" onclick="setFilter('system', this)">System</button>
+            </div>
+
+            <!-- Search -->
+            <div class="search-box">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+              <input type="text" id="search-input" placeholder="Filter processes..." oninput="handleSearch(this.value)">
+            </div>
+          </div>
+        </div>
+
+        <!-- Table -->
+        <div class="table-container">
+          <table class="proc-table">
+            <thead>
+              <tr>
+                <th>Process</th>
+                <th style="cursor:pointer;" onclick="setSort('cpu')">CPU % ▾</th>
+                <th style="cursor:pointer;" onclick="setSort('memory')">Memory ▾</th>
+                <th>Classification</th>
+                <th>Mitigation &amp; Control</th>
+              </tr>
+            </thead>
+            <tbody id="proc-table-body">
+              <!-- Dynamically populated via app.js -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Live Incident & Mitigation Log -->
+      <aside class="events-sidebar">
+        <div class="section-title-wrap" style="justify-content:space-between;">
+          <h2 class="section-title">Watchdog Log</h2>
+          <span style="font-size:11px; color:var(--text-muted);" id="event-count">0 incidents</span>
+        </div>
+        
+        <div class="events-list" id="events-list">
+          <!-- Populated via WebSocket events -->
+        </div>
+      </aside>
+    </main>
+
+    <!-- Configuration Modal -->
+    <div class="modal-overlay" id="settings-modal" onclick="closeSettingsModal(event)">
+      <div class="modal-card" onclick="event.stopPropagation()">
+        <div class="modal-header">
+          <h2 style="font-size:20px; font-weight:700;">Watchdog Configuration</h2>
+          <button class="btn-icon" onclick="closeSettingsModal()" style="width:32px; height:32px;">✕</button>
+        </div>
+
+        <div class="settings-group">
+          <!-- CPU Threshold -->
+          <div class="setting-row">
+            <div>
+              <div class="setting-title">CPU Load Alert Threshold</div>
+              <div class="setting-desc">Trigger mitigation when total CPU exceeds this percentage</div>
+            </div>
+            <div style="display:flex; align-items:center; gap:10px;">
+              <input type="range" id="cfg-cpu-thresh" min="50" max="98" step="1" oninput="document.getElementById('lbl-cpu-thresh').textContent = this.value + '%'">
+              <span class="slider-val" id="lbl-cpu-thresh">85%</span>
+            </div>
+          </div>
+
+          <!-- RAM Threshold -->
+          <div class="setting-row">
+            <div>
+              <div class="setting-title">RAM Pressure Threshold</div>
+              <div class="setting-desc">Automatically purge standby working sets above this level</div>
+            </div>
+            <div style="display:flex; align-items:center; gap:10px;">
+              <input type="range" id="cfg-ram-thresh" min="50" max="98" step="1" oninput="document.getElementById('lbl-ram-thresh').textContent = this.value + '%'">
+              <span class="slider-val" id="lbl-ram-thresh">85%</span>
+            </div>
+          </div>
+
+          <!-- Auto Kill Hung Apps -->
+          <div class="setting-row">
+            <div>
+              <div class="setting-title">Background Cleanup Health Threshold</div>
+              <div class="setting-desc">Review known unnecessary processes when system health falls below this score</div>
+            </div>
+            <div style="display:flex; align-items:center; gap:10px;">
+              <input type="range" id="cfg-health-kill" min="40" max="95" step="1" oninput="document.getElementById('lbl-health-kill').textContent = this.value + '/100'">
+              <span class="slider-val" id="lbl-health-kill">80/100</span>
+            </div>
+          </div>
+
+          <!-- Auto Kill Hung Apps -->
+          <div class="setting-row">
+            <div>
+              <div class="setting-title">Auto-Terminate Hung Windows</div>
+              <div class="setting-desc">Close frozen applications detected by Windows User32</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="cfg-kill-hung">
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <!-- Auto Throttle Priority -->
+          <div class="setting-row">
+            <div>
+              <div class="setting-title">Allow Foreground Cleanup</div>
+              <div class="setting-desc">Permit automatic closure of known unnecessary processes even when they have the active window</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="cfg-foreground-kill">
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <!-- Auto Throttle Priority -->
+          <div class="setting-row">
+            <div>
+              <div class="setting-title">Auto-Close Known Bloatware Under Critical Load</div>
+              <div class="setting-desc">Terminate only identified updater and telemetry processes after sustained severe pressure</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="cfg-kill-bloat">
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <!-- Auto Throttle Priority -->
+          <div class="setting-row">
+            <div>
+              <div class="setting-title">Throttle Runaway Background CPU</div>
+              <div class="setting-desc">Lower priority class of background hogs to IDLE</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="cfg-throttle-cpu">
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <!-- Auto Trim Memory -->
+          <div class="setting-row">
+            <div>
+              <div class="setting-title">Auto Memory Working Set Trimming</div>
+              <div class="setting-desc">Flush unused pages from idle background processes</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="cfg-trim-ram">
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <div style="display:flex; justify-content:flex-end; gap:12px;">
+          <button class="btn-table-action" onclick="resetLogin()" title="Clear saved browser credentials">Reset Login</button>
+          <button class="btn-table-action" onclick="closeSettingsModal()">Cancel</button>
+          <button class="btn-boost" onclick="saveSettings()" style="padding:8px 18px; font-size:13px;">Save Settings</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div class="toast-container" id="toast-container"></div>
+
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

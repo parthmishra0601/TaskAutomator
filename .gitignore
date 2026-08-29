@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+build/
+dist/
+*.log
+config.json
+venv/
+.codeguard/
+start_codeguard.py
+CodeGuard
+CodeGuardConsole
+CodeGuard.exe
+CodeGuardConsole.exe
